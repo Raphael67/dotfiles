@@ -26,16 +26,13 @@ source "$SCRIPT_DIR/scripts/utils.sh" 2>/dev/null || {
     error() { echo -e "\033[0;31m[ERR]\033[0m $1"; }
 }
 
+DOTFILES_DIR="$SCRIPT_DIR"
+source "$SCRIPT_DIR/scripts/arch-common.sh"
+
 info "=== Arch Linux Dotfiles Setup ==="
 
-# Update system
-info "Updating system packages..."
-sudo pacman -Syu --noconfirm
-
-# Install packages from pacman/packages.txt
-info "Installing packages from pacman/packages.txt..."
-grep -v '^#' "$SCRIPT_DIR/pacman/packages.txt" | grep -v '^$' | xargs sudo pacman -S --needed --noconfirm
-success "Pacman packages installed"
+arch_update_system
+arch_install_package_list "$SCRIPT_DIR/pacman/packages.txt"
 
 # Install AUR helper (yay) if not present
 if ! command -v yay &>/dev/null; then
@@ -71,50 +68,8 @@ else
     success "rtk already installed"
 fi
 
-# Install oh-my-zsh
-# Support both standard and XDG-compliant install paths
-OMZ_XDG="${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-zsh"
-OMZ_STD="$HOME/.oh-my-zsh"
-
-if [ -d "$OMZ_XDG" ]; then
-    OMZ_DIR="$OMZ_XDG"
-elif [ -d "$OMZ_STD" ]; then
-    OMZ_DIR="$OMZ_STD"
-else
-    OMZ_DIR=""
-fi
-
-if [ -n "$OMZ_DIR" ]; then
-    info "Updating oh-my-zsh at $OMZ_DIR..."
-    git -C "$OMZ_DIR" pull --ff-only
-    success "oh-my-zsh updated"
-else
-    info "Installing oh-my-zsh..."
-    # Unset $ZSH so the installer chooses the XDG path via ZDOTDIR/ZSH env, not a stale export
-    unset ZSH
-    ZSH="$OMZ_XDG" sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
-    OMZ_DIR="$OMZ_XDG"
-    success "oh-my-zsh installed at $OMZ_DIR"
-fi
-
-# Install zsh plugins
-ZSH_CUSTOM="${ZSH_CUSTOM:-$OMZ_DIR/custom}"
-
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
-    info "Installing zsh-autosuggestions..."
-    git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-fi
-
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
-    info "Installing zsh-syntax-highlighting..."
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-fi
-
-if [ ! -d "$ZSH_CUSTOM/plugins/evalcache" ]; then
-    info "Installing evalcache..."
-    git clone https://github.com/mroth/evalcache "$ZSH_CUSTOM/plugins/evalcache"
-fi
-success "ZSH plugins installed"
+arch_install_oh_my_zsh
+arch_install_zsh_plugins
 
 # Install Rust toolchain (XDG-compliant paths)
 export CARGO_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/cargo"
@@ -233,23 +188,8 @@ if [ -f "$SCRIPT_DIR/pip/packages.txt" ]; then
     fi
 fi
 
-# Install tmux plugin manager
-if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
-    info "Installing Tmux Plugin Manager..."
-    git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
-    success "TPM installed"
-else
-    success "TPM already installed"
-fi
-
-# Ensure XDG directories exist
-mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
-mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/less"
-
-# Stow dotfiles
-info "Stowing dotfiles..."
-cd "$SCRIPT_DIR" && stow .
-success "Dotfiles stowed"
+arch_install_tpm
+arch_stow_dotfiles
 
 # Generate configs from templates
 if [[ -f "$SCRIPT_DIR/dotfiles/dot-config/.jira/.config.yml.template" ]]; then
@@ -258,13 +198,7 @@ if [[ -f "$SCRIPT_DIR/dotfiles/dot-config/.jira/.config.yml.template" ]]; then
     success "Jira CLI config generated."
 fi
 
-# Set default shell to zsh
-ZSH_PATH=$(grep -m1 '/zsh$' /etc/shells)
-if [ -n "$ZSH_PATH" ] && [ "$SHELL" != "$ZSH_PATH" ]; then
-    info "Setting zsh as default shell..."
-    chsh -s "$ZSH_PATH"
-    success "Default shell set to zsh"
-fi
+arch_set_default_shell_zsh
 
 info ""
 success "=== Arch Linux setup complete ==="

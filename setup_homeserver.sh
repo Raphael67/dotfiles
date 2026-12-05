@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Arch Linux home server setup: light shell environment + home-automation stack
+# Arch Linux home server setup: light shell environment + Claude Code + home-automation stack
 # (Home Assistant, Mosquitto, Zigbee2MQTT in Docker Compose), SSH hardening, firewall,
 # Tailscale and nightly restic backups. Run as your user (it calls sudo); safe to re-run.
 
@@ -49,6 +49,10 @@ arch_install_oh_my_zsh
 arch_install_zsh_plugins
 arch_install_tpm
 arch_stow_dotfiles
+
+# --- Claude Code (config stowed from dotfiles/dot-claude; hooks need uv and rtk) ------
+arch_install_claude_code
+arch_install_rtk
 
 # --- Docker ---------------------------------------------------------------------------
 info "Enabling Docker..."
@@ -209,5 +213,6 @@ info "  - Run 'sudo tailscale up' once to join your tailnet"
 info "  - Set RESTIC_REPOSITORY and RESTIC_PASSWORD in $ENV_FILE to activate backups"
 info "  - Update the stack: cd $SCRIPT_DIR/homeserver && sudo docker compose -p homeserver --env-file $ENV_FILE pull && sudo docker compose -p homeserver --env-file $ENV_FILE up -d"
 info "  - Run 'tmux' then prefix+I to install tmux plugins"
+info "  - Run 'claude' once to log in (it prints a URL to open on your Mac)"
 
 success "Setup completed at $(date)"

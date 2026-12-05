@@ -101,3 +101,28 @@ arch_set_default_shell_zsh() {
         success "Default shell set to zsh"
     fi
 }
+
+# Claude Code via the official installer (binary in ~/.local/bin). Always re-run: the
+# installer is idempotent and upgrades in place. Its config (~/.claude) comes from stow.
+arch_install_claude_code() {
+    info "Installing/upgrading Claude Code to latest via official installer..."
+    curl -fsSL https://claude.ai/install.sh | bash -s latest
+    # Best-effort second pass: some install methods (npm-based) won't pick up new
+    # releases via install.sh alone.
+    if command -v claude &>/dev/null; then
+        claude update 2>/dev/null || true
+    fi
+    success "claude-code installed/updated to latest"
+}
+
+# RTK (token-optimizing CLI proxy): the `rtk hook claude` PreToolUse hook in
+# ~/.claude/settings.json needs it. Static binary in ~/.local/bin.
+arch_install_rtk() {
+    if ! command -v rtk &>/dev/null && [ ! -x "$HOME/.local/bin/rtk" ]; then
+        info "Installing RTK via official installer..."
+        curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh
+        success "rtk installed to ~/.local/bin"
+    else
+        success "rtk already installed"
+    fi
+}

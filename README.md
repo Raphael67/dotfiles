@@ -140,7 +140,7 @@ cd ~/Projects/dotfiles
 ```bash
 git clone https://github.com/Raphael67/dotfiles.git ~/Projects/dotfiles
 cd ~/Projects/dotfiles
-./setup_homeserver.sh   # light shell env + Home Assistant, Mosquitto, Zigbee2MQTT
+./setup_homeserver.sh   # light shell env, Claude Code, Home Assistant, Mosquitto, Zigbee2MQTT
 ```
 
 Run as your user with the Zigbee dongle plugged in. The stack is defined in

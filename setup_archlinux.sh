@@ -46,27 +46,8 @@ else
     success "yay already installed"
 fi
 
-# Install/upgrade Claude Code to the latest version via the official installer.
-# Always re-run: the installer is idempotent and upgrades in place to bleeding edge.
-info "Installing/upgrading Claude Code to latest via official installer..."
-curl -fsSL https://claude.ai/install.sh | bash -s latest
-# Best-effort second pass: if the binary is already on PATH, ask it to self-update.
-# Some install methods (npm-based) won't pick up new releases via install.sh alone.
-if command -v claude &>/dev/null; then
-    claude update 2>/dev/null || true
-fi
-success "claude-code installed/updated to latest"
-
-# Install RTK (LLM token-optimizing CLI proxy) via official installer
-# Drops a single static binary into ~/.local/bin (already on PATH via dot-zprofile).
-# Hook integration into ~/.claude/ is shipped via stow from dotfiles/dot-claude/.
-if ! command -v rtk &>/dev/null; then
-    info "Installing RTK via official installer..."
-    curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh
-    success "rtk installed to ~/.local/bin"
-else
-    success "rtk already installed"
-fi
+arch_install_claude_code
+arch_install_rtk
 
 arch_install_oh_my_zsh
 arch_install_zsh_plugins

@@ -77,6 +77,16 @@ arch_stow_dotfiles() {
     mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
     mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/less"
 
+    # A fresh machine already has plain files where stow wants its links (the oh-my-zsh
+    # installer writes a default ~/.zshrc when none exists): move them aside first.
+    local target
+    (cd "$DOTFILES_DIR" && stow -n . 2>&1) |
+        sed -n 's/.*over existing target \(.*\) since neither a link nor a directory.*/\1/p' |
+        while read -r target; do
+            mv "$HOME/$target" "$HOME/$target.pre-stow.bak"
+            warning "Moved existing ~/$target to ~/$target.pre-stow.bak"
+        done
+
     info "Stowing dotfiles..."
     (cd "$DOTFILES_DIR" && stow .)
     success "Dotfiles stowed"

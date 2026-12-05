@@ -1,0 +1,48 @@
+# Home-automation stack, started by setup_homeserver.sh:
+#   sudo docker compose -p homeserver --env-file /srv/homeserver/.env -f homeserver/compose.yml up -d
+# Data lives in ${DATA_DIR}; secrets in ${DATA_DIR}/.env (never in this public repo).
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    # Host network: required for LAN discovery (mDNS, SSDP) — web UI on port 8123
+    network_mode: host
+    privileged: true
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ${DATA_DIR:-/srv/homeserver}/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ${DATA_DIR:-/srv/homeserver}/mosquitto/auth:/mosquitto/auth
+      - ${DATA_DIR:-/srv/homeserver}/mosquitto/data:/mosquitto/data
+    restart: unless-stopped
+
+  zigbee2mqtt:
+    image: ghcr.io/koenkk/zigbee2mqtt:latest
+    container_name: zigbee2mqtt
+    depends_on:
+      - mosquitto
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtt://mosquitto:1883
+      ZIGBEE2MQTT_CONFIG_MQTT_USER: ${MQTT_USER:?MQTT_USER missing from .env}
+      ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD: ${MQTT_PASSWORD:?MQTT_PASSWORD missing from .env}
+    volumes:
+      - ${DATA_DIR:-/srv/homeserver}/zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      - ${ZIGBEE_DEVICE:?ZIGBEE_DEVICE missing from .env (plug the dongle and re-run setup_homeserver.sh)}:/dev/zigbee
+    restart: unless-stopped

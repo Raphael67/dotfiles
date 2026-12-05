@@ -1,0 +1,31 @@
+# Home server (setup_homeserver.sh): light shell environment + home-automation stack.
+# The full development environment is in packages.txt (setup_archlinux.sh).
+
+# Shell
+zsh
+tmux
+neovim
+starship
+
+# CLI tools
+fzf
+ripgrep
+bat
+eza
+zoxide
+fd
+lazygit
+stow
+wget
+curl
+git
+base-devel
+
+# Containers (Home Assistant, Mosquitto, Zigbee2MQTT)
+docker
+docker-compose
+
+# Security, remote access, backups
+ufw
+tailscale
+restic

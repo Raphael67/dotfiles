@@ -21,6 +21,9 @@ curl
 git
 base-devel
 
+# Secret scan run by the global git pre-commit hook
+gitleaks
+
 # Claude Code hooks (damage-control, status line) run through uv
 uv
 

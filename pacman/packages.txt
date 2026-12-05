@@ -25,6 +25,7 @@ fastfetch
 # Build essentials
 base-devel
 git
+gitleaks
 
 # Languages
 go

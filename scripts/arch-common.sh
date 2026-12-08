@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Shared Arch Linux setup steps, sourced by setup_archlinux.sh and setup_homeserver.sh.
+# Shared Arch Linux setup steps, sourced by setup_archlinux.sh.
 # Callers must define info/success/warning/error (scripts/utils.sh) before calling.
 
 arch_update_system() {

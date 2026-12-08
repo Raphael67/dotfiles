@@ -1,9 +1,0 @@
-[Unit]
-Description=restic backup of /srv/homeserver
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=oneshot
-EnvironmentFile=/srv/homeserver/.env
-ExecStart=/usr/local/bin/homeserver-backup

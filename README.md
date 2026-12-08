@@ -135,20 +135,6 @@ cd ~/Projects/dotfiles
 ./setup_archlinux.sh    # pacman packages, oh-my-zsh, zsh plugins
 ```
 
-### Arch Linux home server (Home Assistant)
-
-```bash
-git clone https://github.com/Raphael67/dotfiles.git ~/Projects/dotfiles
-cd ~/Projects/dotfiles
-./setup_homeserver.sh   # light shell env, Claude Code, Home Assistant, Mosquitto, Zigbee2MQTT
-```
-
-Run as your user with the Zigbee dongle plugged in. The stack is defined in
-`homeserver/compose.yml`; data and secrets live in `/srv/homeserver` (`.env` from
-`homeserver/env.example`). Also sets up key-only SSH (once `~/.ssh/authorized_keys`
-exists), ufw (LAN + Tailscale), `tailscaled`, and a nightly restic backup that stays
-idle until `RESTIC_REPOSITORY`/`RESTIC_PASSWORD` are set.
-
 ### Windows (PowerShell as Admin)
 
 ```powershell
